@@ -22,12 +22,16 @@ SPDX-License-Identifier: Apache-2.0
 
 All notable changes to this project will be documented in this file.
 
-The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
-and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/), and this project
+adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [1.2.0](https://github.com/astarte-platform/astarte-interfaces-rust/compare/v1.1.0...v1.2.0) - 2026-12-23
+
+### Added
+
+- _(schema)_ add public setters and constructors to build an interface programmatically
 
 ## [1.1.0](https://github.com/astarte-platform/astarte-interfaces-rust/compare/v1.0.0...v1.1.0) - 2026-10-19
-
-### `astarte-interfaces` - [1.1.0](https://github.com/astarte-platform/astarte-interfaces-rust/compare/v1.0.0...v1.1.0) - 2026-10-19
 
 #### Added
 
