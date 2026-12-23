@@ -6,7 +6,7 @@
 // you may not use this file except in compliance with the License.
 // You may obtain a copy of the License at
 //
-//    http://www.apache.org/licenses/LICENSE-2.0
+//     http://www.apache.org/licenses/LICENSE-2.0
 //
 // Unless required by applicable law or agreed to in writing, software
 // distributed under the License is distributed on an "AS IS" BASIS,
@@ -159,6 +159,31 @@ impl<T> InterfaceJson<T>
 where
     T: AsRef<str>,
 {
+    /// Creates a new [`InterfaceJson`] with the required fields.
+    ///
+    /// All optional fields are initialized to [`None`].
+    #[must_use]
+    pub fn new(
+        interface_name: T,
+        version_major: i32,
+        version_minor: i32,
+        interface_type: InterfaceType,
+        ownership: Ownership,
+        mappings: Vec<Mapping<T>>,
+    ) -> Self {
+        Self {
+            interface_name,
+            version_major,
+            version_minor,
+            interface_type,
+            ownership,
+            aggregation: None,
+            description: None,
+            doc: None,
+            mappings,
+        }
+    }
+
     /// The name of the interface.
     ///
     /// This has to be an unique, alphanumeric reverse internet domain
@@ -237,6 +262,68 @@ where
     /// parametrization). Every mapping acquires type, quality and aggregation of the interface.
     pub fn mappings(&self) -> &[Mapping<T>] {
         &self.mappings
+    }
+
+    /// Returns a mutable reference to the interface's mappings.
+    pub fn mappings_mut(&mut self) -> &mut Vec<Mapping<T>> {
+        &mut self.mappings
+    }
+
+    /// Sets the name of the interface.
+    ///
+    /// This has to be an unique, alphanumeric reverse internet domain
+    /// name, shorter than 128 characters.
+    pub fn set_interface_name(&mut self, interface_name: T) -> &mut Self {
+        self.interface_name = interface_name;
+        self
+    }
+
+    /// Sets the Major version qualifier for this interface.
+    pub fn set_version_major(&mut self, version_major: i32) -> &mut Self {
+        self.version_major = version_major;
+        self
+    }
+
+    /// Sets the Minor version qualifier for this interface.
+    pub fn set_version_minor(&mut self, version_minor: i32) -> &mut Self {
+        self.version_minor = version_minor;
+        self
+    }
+
+    /// Sets the type of this Interface.
+    pub fn set_interface_type(&mut self, interface_type: InterfaceType) -> &mut Self {
+        self.interface_type = interface_type;
+        self
+    }
+
+    /// Sets the direction of the interface.
+    pub fn set_ownership(&mut self, ownership: Ownership) -> &mut Self {
+        self.ownership = ownership;
+        self
+    }
+
+    /// Sets the aggregation of the mappings of the interface.
+    pub fn set_aggregation(&mut self, aggregation: Option<Aggregation>) -> &mut Self {
+        self.aggregation = aggregation;
+        self
+    }
+
+    /// Sets an optional description of the interface.
+    pub fn set_description(&mut self, description: Option<T>) -> &mut Self {
+        self.description = description;
+        self
+    }
+
+    /// Sets a string containing documentation that will be injected in the generated client code.
+    pub fn set_doc(&mut self, doc: Option<T>) -> &mut Self {
+        self.doc = doc;
+        self
+    }
+
+    /// Sets the mappings of the interface.
+    pub fn set_mappings(&mut self, mappings: Vec<Mapping<T>>) -> &mut Self {
+        self.mappings = mappings;
+        self
     }
 }
 
@@ -340,6 +427,28 @@ impl<T> Mapping<T>
 where
     T: AsRef<str>,
 {
+    /// Creates a new [`Mapping`] with the required fields.
+    ///
+    /// All optional fields are initialized to [`None`].
+    #[must_use]
+    pub fn new(endpoint: T, mapping_type: MappingType) -> Self {
+        Self {
+            endpoint,
+            mapping_type,
+            reliability: None,
+            explicit_timestamp: None,
+            retention: None,
+            expiry: None,
+            database_retention_policy: None,
+            database_retention_ttl: None,
+            allow_unset: None,
+            required: None,
+            encrypted: None,
+            description: None,
+            doc: None,
+        }
+    }
+
     /// Path of the mapping.
     ///
     /// It can be parametrized (e.g. `/foo/%{path}/baz`).
@@ -422,6 +531,14 @@ where
         self.required
     }
 
+    /// Marks the mapping as encrypted.
+    ///
+    /// An encrypted endpoint enables end to end encryption on the exchanged data between Astarte
+    /// and the device.
+    pub fn encrypted(&self) -> Option<bool> {
+        self.encrypted
+    }
+
     /// An optional description of the mapping.
     pub fn description(&self) -> Option<&T> {
         self.description.as_ref()
@@ -430,6 +547,89 @@ where
     /// A string containing documentation that will be injected in the generated client code.
     pub fn doc(&self) -> Option<&T> {
         self.doc.as_ref()
+    }
+
+    /// Sets the path of the mapping.
+    ///
+    /// It can be parametrized (e.g. `/foo/%{path}/baz`).
+    pub fn set_endpoint(&mut self, endpoint: T) -> &mut Self {
+        self.endpoint = endpoint;
+        self
+    }
+
+    /// Sets the type of the mapping.
+    pub fn set_mapping_type(&mut self, mapping_type: MappingType) -> &mut Self {
+        self.mapping_type = mapping_type;
+        self
+    }
+
+    /// Sets when to consider the data delivered.
+    pub fn set_reliability(&mut self, reliability: Option<Reliability>) -> &mut Self {
+        self.reliability = reliability;
+        self
+    }
+
+    /// Sets whether to allow a custom timestamp.
+    pub fn set_explicit_timestamp(&mut self, explicit_timestamp: Option<bool>) -> &mut Self {
+        self.explicit_timestamp = explicit_timestamp;
+        self
+    }
+
+    /// Sets the retention of the data when not deliverable.
+    pub fn set_retention(&mut self, retention: Option<Retention>) -> &mut Self {
+        self.retention = retention;
+        self
+    }
+
+    /// Sets the expiry for the retained data.
+    pub fn set_expiry(&mut self, expiry: Option<i64>) -> &mut Self {
+        self.expiry = expiry;
+        self
+    }
+
+    /// Sets the retention policy for the database.
+    pub fn set_database_retention_policy(
+        &mut self,
+        database_retention_policy: Option<DatabaseRetentionPolicy>,
+    ) -> &mut Self {
+        self.database_retention_policy = database_retention_policy;
+        self
+    }
+
+    /// Sets the seconds to keep the data in the database.
+    pub fn set_database_retention_ttl(&mut self, database_retention_ttl: Option<i64>) -> &mut Self {
+        self.database_retention_ttl = database_retention_ttl;
+        self
+    }
+
+    /// Sets whether the property is allowed to be unset.
+    pub fn set_allow_unset(&mut self, allow_unset: Option<bool>) -> &mut Self {
+        self.allow_unset = allow_unset;
+        self
+    }
+
+    /// Sets whether the mapping is required.
+    pub fn set_required(&mut self, required: Option<bool>) -> &mut Self {
+        self.required = required;
+        self
+    }
+
+    /// Sets whether the mapping is encrypted.
+    pub fn set_encrypted(&mut self, encrypted: Option<bool>) -> &mut Self {
+        self.encrypted = encrypted;
+        self
+    }
+
+    /// Sets an optional description of the mapping.
+    pub fn set_description(&mut self, description: Option<T>) -> &mut Self {
+        self.description = description;
+        self
+    }
+
+    /// Sets a string containing documentation that will be injected in the generated client code.
+    pub fn set_doc(&mut self, doc: Option<T>) -> &mut Self {
+        self.doc = doc;
+        self
     }
 
     /// Expiry of the data stream.
@@ -1086,5 +1286,156 @@ mod tests {
         let mapping = interface.mappings.first().unwrap();
 
         assert_eq!(mapping.encrypted, Some(true));
+        assert_eq!(mapping.encrypted(), Some(true));
+    }
+
+    #[test]
+    fn interface_json_constructor_and_setters() {
+        let mapping = Mapping::new("/double_endpoint", MappingType::Double);
+        let mut interface = InterfaceJson::new(
+            "org.astarte-platform.test.Interface",
+            1,
+            0,
+            InterfaceType::Datastream,
+            Ownership::Device,
+            vec![mapping],
+        );
+
+        assert_eq!(
+            interface.interface_name(),
+            "org.astarte-platform.test.Interface"
+        );
+        assert_eq!(interface.version_major(), 1);
+        assert_eq!(interface.version_minor(), 0);
+        assert_eq!(interface.interface_type(), InterfaceType::Datastream);
+        assert_eq!(interface.ownership(), Ownership::Device);
+        assert_eq!(interface.aggregation(), None);
+        assert_eq!(interface.description(), None);
+        assert_eq!(interface.doc(), None);
+        assert_eq!(interface.mappings().len(), 1);
+
+        // Chained setters
+        interface
+            .set_interface_name("org.astarte-platform.test.Updated")
+            .set_version_major(2)
+            .set_version_minor(3)
+            .set_interface_type(InterfaceType::Properties)
+            .set_ownership(Ownership::Server)
+            .set_aggregation(Some(Aggregation::Object))
+            .set_description(Some("Interface description"))
+            .set_doc(Some("Interface doc"));
+
+        let new_mapping = Mapping::new("/int_endpoint", MappingType::Integer);
+        interface.set_mappings(vec![new_mapping]);
+
+        assert_eq!(
+            interface.interface_name(),
+            "org.astarte-platform.test.Updated"
+        );
+        assert_eq!(interface.version_major(), 2);
+        assert_eq!(interface.version_minor(), 3);
+        assert_eq!(interface.interface_type(), InterfaceType::Properties);
+        assert_eq!(interface.ownership(), Ownership::Server);
+        assert_eq!(interface.aggregation(), Some(Aggregation::Object));
+        assert_eq!(interface.description(), Some(&"Interface description"));
+        assert_eq!(interface.doc(), Some(&"Interface doc"));
+        assert_eq!(interface.mappings().len(), 1);
+        assert_eq!(interface.mappings()[0].endpoint(), "/int_endpoint");
+
+        // Mutate mappings in place via mappings_mut
+        interface.mappings_mut()[0].set_allow_unset(Some(true));
+        interface
+            .mappings_mut()
+            .push(Mapping::new("/bool_endpoint", MappingType::Boolean));
+        assert_eq!(interface.mappings().len(), 2);
+        assert_eq!(interface.mappings()[0].allow_unset(), Some(true));
+        assert_eq!(interface.mappings()[1].endpoint(), "/bool_endpoint");
+
+        // Clear optional fields back to None
+        interface
+            .set_aggregation(None)
+            .set_description(None)
+            .set_doc(None);
+        assert_eq!(interface.aggregation(), None);
+        assert_eq!(interface.description(), None);
+        assert_eq!(interface.doc(), None);
+    }
+
+    #[test]
+    fn mapping_constructor_and_setters() {
+        let mut mapping = Mapping::new("/initial", MappingType::Double);
+
+        assert_eq!(mapping.endpoint(), "/initial");
+        assert_eq!(mapping.mapping_type(), MappingType::Double);
+        assert_eq!(mapping.reliability(), None);
+        assert_eq!(mapping.explicit_timestamp(), None);
+        assert_eq!(mapping.retention(), None);
+        assert_eq!(mapping.expiry(), None);
+        assert_eq!(mapping.database_retention_policy(), None);
+        assert_eq!(mapping.database_retention_ttl(), None);
+        assert_eq!(mapping.allow_unset(), None);
+        assert_eq!(mapping.required(), None);
+        assert_eq!(mapping.encrypted(), None);
+        assert_eq!(mapping.description(), None);
+        assert_eq!(mapping.doc(), None);
+
+        // Chained and standalone setters
+        mapping
+            .set_endpoint("/updated")
+            .set_mapping_type(MappingType::String)
+            .set_reliability(Some(Reliability::Guaranteed))
+            .set_explicit_timestamp(Some(true))
+            .set_retention(Some(Retention::Stored))
+            .set_expiry(Some(300))
+            .set_database_retention_policy(Some(DatabaseRetentionPolicy::UseTtl))
+            .set_database_retention_ttl(Some(3600))
+            .set_allow_unset(Some(false))
+            .set_required(Some(true))
+            .set_encrypted(Some(true))
+            .set_description(Some("Mapping description"));
+        mapping.set_doc(Some("Mapping doc"));
+
+        assert_eq!(mapping.endpoint(), "/updated");
+        assert_eq!(mapping.mapping_type(), MappingType::String);
+        assert_eq!(mapping.reliability(), Some(Reliability::Guaranteed));
+        assert_eq!(mapping.explicit_timestamp(), Some(true));
+        assert_eq!(mapping.retention(), Some(Retention::Stored));
+        assert_eq!(mapping.expiry(), Some(300));
+        assert_eq!(
+            mapping.database_retention_policy(),
+            Some(DatabaseRetentionPolicy::UseTtl)
+        );
+        assert_eq!(mapping.database_retention_ttl(), Some(3600));
+        assert_eq!(mapping.allow_unset(), Some(false));
+        assert_eq!(mapping.required(), Some(true));
+        assert_eq!(mapping.encrypted(), Some(true));
+        assert_eq!(mapping.description(), Some(&"Mapping description"));
+        assert_eq!(mapping.doc(), Some(&"Mapping doc"));
+
+        // Clear all optional fields back to None
+        mapping
+            .set_reliability(None)
+            .set_explicit_timestamp(None)
+            .set_retention(None)
+            .set_expiry(None)
+            .set_database_retention_policy(None)
+            .set_database_retention_ttl(None)
+            .set_allow_unset(None)
+            .set_required(None)
+            .set_encrypted(None)
+            .set_description(None)
+            .set_doc(None);
+
+        assert_eq!(mapping.reliability(), None);
+        assert_eq!(mapping.explicit_timestamp(), None);
+        assert_eq!(mapping.retention(), None);
+        assert_eq!(mapping.expiry(), None);
+        assert_eq!(mapping.database_retention_policy(), None);
+        assert_eq!(mapping.database_retention_ttl(), None);
+        assert_eq!(mapping.allow_unset(), None);
+        assert_eq!(mapping.required(), None);
+        assert_eq!(mapping.encrypted(), None);
+        assert_eq!(mapping.description(), None);
+        assert_eq!(mapping.doc(), None);
     }
 }
